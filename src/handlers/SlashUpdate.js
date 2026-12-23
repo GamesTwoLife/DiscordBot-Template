@@ -1,46 +1,55 @@
+import { createHash } from "node:crypto";
 import { REST, Routes } from "discord.js";
 import config from "./../../config.js";
+import { createLogger } from "../utils/logger.js";
+
+const log = createLogger("slash-update");
+
+/** @param {import("discord.js").Collection<string, import("./../../types/index.d.ts").Command>} commands */
+export const buildPayloads = (commands) => ({
+	guild: commands.filter(command => command.options?.devGuildOnly === true).map(command => command.data.toJSON()),
+	global: commands.filter(command => command.options?.devGuildOnly !== true).map(command => command.data.toJSON()),
+});
 
 /**
- * 
- * @param {import("./../../types/index.d.ts").MainClient} client 
+ * @param {ReturnType<typeof buildPayloads>} payloads
+ * @returns {string}
  */
-export default async (client) => {
+export const hashPayloads = (payloads) => createHash("sha256").update(JSON.stringify(payloads)).digest("hex");
+
+/**
+ * @param {import("./../../types/index.d.ts").MainClient} client
+ * @param {{ force?: boolean, rest?: Pick<REST, "put"> }} [options]
+ * @returns {Promise<"updated" | "unchanged" | "failed">}
+ */
+export default async (client, { force = false, rest = new REST({ version: "10" }).setToken(config.token) } = {}) => {
 	try {
-		const rest = new REST({ version: "10" }).setToken(config.token);
+		const payloads = buildPayloads(client.commands);
+		const hash = hashPayloads(payloads);
+		const hashKey = `${config.redisPrefix}commands:hash:${config.clientId}`;
+		const redis = client.redis?.status === "ready" ? client.redis : null;
 
-		const commandsOnlyTestGuildJSONData = client.commands.filter(cmd => cmd.options.devGuildOnly === true).map(c => c.data.toJSON());
-		const commandsJSONData = client.commands.filter(cmd => cmd.options.devGuildOnly === false).map(c => c.data.toJSON());
+		if (!force && redis && await redis.get(hashKey) === hash) {
+			log.info("Commands have not changed since the last registration, skipping.");
 
-		if (commandsJSONData.length === 0 && commandsOnlyTestGuildJSONData.length > 0) {
-			console.log(`Updating ${commandsOnlyTestGuildJSONData.length} of the program's guild commands has started.`);
-
-			const [data_test_guild] = await Promise.all([
-				rest.put(Routes.applicationGuildCommands(config.clientId, config.guildId), { body: commandsOnlyTestGuildJSONData }),
-				rest.put(Routes.applicationCommands(config.clientId), { body: [] })
-			]);
-
-			console.log(`Successfully updated ${data_test_guild.length} of the program's guild commands.`);
-		} else if (commandsOnlyTestGuildJSONData.length === 0 && commandsJSONData.length > 0) {
-			console.log(`Updating ${commandsJSONData.length} of the program's global commands has started.`);
-
-			const [data] = await Promise.all([
-				rest.put(Routes.applicationCommands(config.clientId), { body: commandsJSONData }),
-				rest.put(Routes.applicationGuildCommands(config.clientId, config.guildId), { body: [] })
-			]);
-
-			console.log(`Successfully updated ${data.length} of the program's global commands.`);
-		} else {
-			console.log(`Updating ${commandsJSONData.length} global and ${commandsOnlyTestGuildJSONData.length} guild commands of the program.`);
-
-			const [data_test_guild, data] = await Promise.all([
-				rest.put(Routes.applicationGuildCommands(config.clientId, config.guildId), { body: commandsOnlyTestGuildJSONData }),
-				rest.put(Routes.applicationCommands(config.clientId), { body: commandsJSONData })
-			]);
-
-			console.log(`Successfully updated ${data.length} global and ${data_test_guild.length} guild commands of the program.`);
+			return "unchanged";
 		}
+
+		log.info(`Registering ${payloads.global.length} global and ${payloads.guild.length} guild commands.`);
+
+		// Both calls always run, so commands moved between the dev server and global scope never stay registered twice.
+		await Promise.all([
+			rest.put(Routes.applicationGuildCommands(config.clientId, config.guildId), { body: payloads.guild }),
+			rest.put(Routes.applicationCommands(config.clientId), { body: payloads.global }),
+		]);
+
+		await redis?.set(hashKey, hash);
+		log.info("Commands were registered successfully.");
+
+		return "updated";
 	} catch (error) {
-		console.error(error);
+		log.error({ err: error }, "Failed to register the commands");
+
+		return "failed";
 	}
 };

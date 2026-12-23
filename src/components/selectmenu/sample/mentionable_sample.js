@@ -1,8 +1,6 @@
 import { MessageFlags } from "discord.js";
 
-/**
- * @type {import("../../../../types/index.d.ts").MentionableSelectMenu}
- */
+/** @type {import("../../../../types/index.d.ts").MentionableSelectMenu} */
 export default {
 	customId: "mentionable_sample",
 	type: "selectmenu",

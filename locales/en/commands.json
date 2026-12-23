@@ -3,6 +3,45 @@
 		"ping": {
 			"description": "Bot ping and latency",
 			"content": "🏓 **Ping**: **{{ping}}ms**\n📡 **Latency API**: **{{latency}}ms**\n💾 **Latency Redis**: **{{redisLatency}}ms**\n📊 **Latency DB**: **{{dbLatency}}ms**"
+		},
+		"about": {
+			"description": "Information about the bot",
+			"intro": "A Discord bot built from the open-source discord.js template.",
+			"version": "**Version:** {{value}}",
+			"libraries": "**discord.js:** {{discordjs}} · **Node.js:** {{node}}",
+			"servers": "**Servers:** {{value}}",
+			"shards": "**Shards:** {{value}}",
+			"uptime": "**Online since:** {{value}}",
+			"memory": "**Memory:** {{value}} MB",
+			"source": "The source code is open."
+		},
+		"search": {
+			"description": "Search the messages of this server",
+			"options": {
+				"query": "Text to find",
+				"author": "Only messages of this user",
+				"channel": "Only this channel",
+				"has": "Only messages that contain",
+				"sort": "Order of the results (newest first by default)"
+			},
+			"has": {
+				"image": "Image",
+				"video": "Video",
+				"file": "File",
+				"link": "Link",
+				"poll": "Poll"
+			},
+			"sort": {
+				"newest": "Newest first",
+				"oldest": "Oldest first",
+				"relevance": "Best match"
+			},
+			"no_filters": "{{member}}, enter a text, an author or a type of content.",
+			"no_intent": "{{member}}, search needs the Message Content intent. Enable it for the bot in the Developer Portal.",
+			"no_access": "{{member}}, there are no channels to search: either you or I cannot read them.",
+			"indexing": "{{member}}, Discord is still preparing the search on this server. Try again in a minute.",
+			"nothing_found": "{{member}}, nothing was found.",
+			"no_preview": "no preview"
 		}
 	},
 	"sample": {
@@ -19,24 +58,34 @@
 				}
 			},
 			"button": {
-				"description": "Sample Button."
+				"description": "Sample Button.",
+				"label": "sample button"
 			},
 			"menu": {
-				"description": "Sample Menu."
+				"description": "Sample Menu.",
+				"options": [
+					"sample option",
+					"sample option two"
+				]
 			},
 			"modal": {
-				"description": "Sample modal submit."
+				"description": "Sample modal submit.",
+				"title": "Sample",
+				"label": "Sample Input",
+				"input_description": "This is a sample input field",
+				"placeholder": "Enter something..."
 			},
 			"pagination": {
 				"description": "Sample Pagination.",
 				"pageStrings": [
-					"Cats are the best :)", 
-					"Dogs are the best :)", 
-					"Ukraine is above all!" ,
-					"Glory to Ukraine! Glory to the Heroes!" ,
+					"Cats are the best :)",
+					"Dogs are the best :)",
+					"Ukraine is above all!",
+					"Glory to Ukraine! Glory to the Heroes!",
 					"Cool bot template"
 				],
-				"footer": "Page {{currentPage}}/{{totalPages}}"
+				"footer": "Page {{currentPage}}/{{totalPages}}",
+				"error": "Pagination could not be shown"
 			},
 			"pagination_v2": {
 				"description": "Sample Pagination V2."
@@ -45,12 +94,297 @@
 				"description": "Sample Button Wrapper.",
 				"content": "Click on the buttons below:",
 				"say_hello": "Click me",
-				"cool_template": "The best Discord bot template"
+				"cool_template": "The best Discord bot template",
+				"hello": "Hello, {{user}}!"
+			},
+			"create-poll": {
+				"description": "Sample Poll.",
+				"question": "Is this template cool?",
+				"answers": [
+					"Yes, definitely",
+					"No, absolutely cool",
+					"Maybe"
+				]
+			},
+			"overflow": {
+				"description": "Sample overflow menu that edits its message.",
+				"content": "### Overflow menu\nUpdated at {{time}}",
+				"group": "Message",
+				"refresh": "Refresh",
+				"lock": "Lock",
+				"unlock": "Unlock",
+				"lock_description": "Turns the refresh action off or on",
+				"delete": "Delete message",
+				"not_yours": "{{member}}, only the author of the command can use this menu."
+			},
+			"form": {
+				"description": "Sample modal with choices, files and a color.",
+				"title": "Sample form",
+				"level": "Your level",
+				"levels": {
+					"beginner": "Beginner",
+					"intermediate": "Intermediate",
+					"advanced": "Advanced"
+				},
+				"topics": "Interesting topics",
+				"topics_list": {
+					"commands": "Commands",
+					"components": "Components",
+					"database": "Database"
+				},
+				"files": "Files",
+				"color": "Favorite color",
+				"optional": "Optional",
+				"public": "Show to everyone",
+				"public_description": "Otherwise only you will see the answers",
+				"none": "none",
+				"result": "### Your answers\n**Level:** {{level}}\n**Topics:** {{topics}}\n**Files:** {{files}}\n**Color:** {{color}}",
+				"files_description": "Optional, images and PDF only"
+			},
+			"upload": {
+				"description": "Sample upload that accepts only images.",
+				"option": "Image",
+				"result": "### {{name}}\nSize: {{size}} KiB",
+				"not_image": "{{member}}, this file is not an image."
 			}
 		},
 		"user_sample": {
 			"description": "user sample",
 			"content": "This is the response to the user context menu command\nUser ID: {{id}}\nMember/User: {{member}} / {{user}}"
+		},
+		"components": {
+			"description": "Examples of Components V2",
+			"themes": {
+				"blurple": "Blurple",
+				"red": "Red",
+				"green": "Green"
+			},
+			"gallery": {
+				"description": "Media gallery with descriptions and a spoiler",
+				"title": "### Media gallery\nUp to 10 images in one block.",
+				"spoiler": "Hidden image"
+			},
+			"file": {
+				"description": "File component with a generated attachment",
+				"title": "### File\nThe file below was generated by the bot.",
+				"report": "Report for {{user}}\nCreated: {{date}}\n"
+			},
+			"separator": {
+				"description": "Separators with different spacing",
+				"small_divider": "Text, then a small divider",
+				"large_divider": "Text, then a large divider",
+				"no_divider": "Text, then only extra space (no line)",
+				"end": "The end"
+			},
+			"section": {
+				"description": "Sections with a thumbnail and button accessories",
+				"with_thumbnail": "### Section\nText on the left, a thumbnail on the right.",
+				"with_button": "A section can have a button as its accessory.",
+				"with_link": "Link buttons work as accessories too."
+			},
+			"container": {
+				"description": "Containers: accent colors and spoilers",
+				"green": "Container with a green accent",
+				"red": "Container with a red accent",
+				"spoiler": "This whole container is a spoiler",
+				"plain": "Plain text outside any container"
+			},
+			"layout": {
+				"description": "Interactive layout with a select menu and a button",
+				"title": "Interactive layout",
+				"intro": "Hi, {{user}}! Pick a color or press the button: both edit this message.",
+				"refreshed": "Updated {{time}}",
+				"select_placeholder": "Accent color",
+				"refresh": "Refresh"
+			},
+			"collapsible": {
+				"description": "Collapsible items with text, a section and a button",
+				"first_label": "What is this?",
+				"first_description": "Expanded by default",
+				"first_text": "Every item hides its components until it is opened.",
+				"second_label": "Thumbnail sizes",
+				"second_text": "This thumbnail uses the small size.",
+				"title": "### Collapsible\nClick an item to open or close it.",
+				"third_label": "Interactive components",
+				"third_text": "Buttons and select menus work inside items too."
+			},
+			"overflow": {
+				"description": "Overflow menus with grouped actions",
+				"title": "### Overflow menu\nOpen the menu on the right.",
+				"group": "Actions",
+				"edit": "Edit",
+				"remove": "Remove",
+				"chosen": "You chose: **{{action}}**",
+				"edit_description": "Actions can have a description and an emoji",
+				"row": "A menu can also stand in a row with buttons:",
+				"copy": "Copy",
+				"disabled": "Unavailable"
+			},
+			"thumbnail": {
+				"description": "All thumbnail sizes",
+				"size": "**{{size}}**"
+			},
+			"color": {
+				"description": "Color pickers in a modal",
+				"title": "Pick colors",
+				"accent": "Accent color",
+				"banner": "Banner color",
+				"banner_description": "Leave blank to use the accent color",
+				"picked_accent": "Accent color: **{{hex}}**",
+				"picked_banner": "Banner color: **{{hex}}**"
+			}
+		}
+	},
+	"economy": {
+		"timely": {
+			"description": "Claim your regular bonus",
+			"title": "Regular bonus",
+			"cooldown": "{{member}}, you can claim your bonus {{time}}",
+			"reward": "{{member}}, you received **{{amount}}** 💵\nNext reward {{time}}"
+		}
+	},
+	"settings": {
+		"language": {
+			"description": "Choose the language of the bot",
+			"user": {
+				"description": "Set your own language"
+			},
+			"server": {
+				"description": "Set the language of this server (needs Manage Server)"
+			},
+			"show": {
+				"description": "Show the current language settings",
+				"content": "{{member}}, language settings:\n**You:** {{user}}\n**Server:** {{server}}\n**Discord client:** `{{discord}}`"
+			},
+			"option": "Language",
+			"auto": "Automatic (Discord language)",
+			"not_set": "not set",
+			"changed_user": "{{member}}, your language is now: **{{language}}**",
+			"changed_server": "{{member}}, the language of this server is now: **{{language}}**",
+			"server_only": "{{member}}, the server language can only be changed on a server.",
+			"no_permission": "{{member}}, you need the Manage Server permission to change the server language."
+		}
+	},
+	"admin": {
+		"reload": {
+			"description": "Reload commands and components without restarting (developers only)",
+			"done": "Reloaded **{{commands}}** commands and **{{components}}** components in {{ms}} ms (failed files: {{failed}}, Discord registration: {{registration}})."
+		}
+	},
+	"prefix": {
+		"ping": {
+			"description": "Bot latency",
+			"content": "🏓 Pong! **{{ping}}ms**"
+		},
+		"help": {
+			"description": "List of text commands",
+			"title": "**Text commands:**"
+		}
+	},
+	"features": {
+		"welcome": {
+			"description": "Configure welcome messages for new members",
+			"set": {
+				"description": "Enable welcome messages",
+				"channel": "Channel for the messages",
+				"message": "Custom text. Placeholders: {user} {username} {server} {count}"
+			},
+			"disable": {
+				"description": "Disable welcome messages"
+			},
+			"saved": "{{member}}, welcome messages will be sent to {{channel}}.",
+			"disabled": "{{member}}, welcome messages are disabled.",
+			"intent_warning": "⚠️ The bot is running without the Server Members intent. Set `ENABLE_GUILD_MEMBERS=true` and enable the intent in the Developer Portal, otherwise nothing will be sent.",
+			"default": "Welcome to **{{server}}**, {{user}}! You are member #{{count}}."
+		},
+		"reactionrole": {
+			"description": "Give roles for reactions",
+			"add": {
+				"description": "Add a reaction role to a message"
+			},
+			"remove": {
+				"description": "Remove a reaction role"
+			},
+			"list": {
+				"description": "Show the reaction roles of this server"
+			},
+			"option_message": "Message link or ID (an ID is searched in the current channel)",
+			"option_emoji": "Emoji",
+			"option_role": "Role to give",
+			"added": "{{member}}, members who react will get {{role}}.",
+			"removed": "{{member}}, the reaction role was removed.",
+			"not_found": "{{member}}, there is no such reaction role.",
+			"list_empty": "{{member}}, this server has no reaction roles yet.",
+			"invalid_message": "{{member}}, that is not a valid message link or ID.",
+			"invalid_emoji": "{{member}}, I cannot use that emoji (custom emojis must be from a server I am in).",
+			"message_not_found": "{{member}}, I could not find that message.",
+			"role_too_high": "{{member}}, I cannot manage {{role}}: it is managed by an integration or is not below my highest role."
+		},
+		"tempvoice": {
+			"description": "Temporary voice channels",
+			"add": {
+				"description": "Make a voice channel a lobby that creates personal channels"
+			},
+			"remove": {
+				"description": "Stop using a voice channel as a lobby"
+			},
+			"option_channel": "Voice channel",
+			"added": "{{member}}, joining {{channel}} now creates a personal voice channel.",
+			"removed": "{{member}}, {{channel}} is no longer a lobby.",
+			"not_a_lobby": "{{member}}, {{channel}} is not a lobby.",
+			"channel_name": "{{name}}'s channel",
+			"option_status": "Status of the created channels. Placeholder: {username}. Leave empty for no status",
+			"added_with_status": "{{member}}, joining {{channel}} now creates a personal voice channel with a status.",
+			"added_no_status_permission": "{{member}}, joining {{channel}} now creates a personal voice channel.\n⚠️ The status will not be shown until the bot has the Set Voice Channel Status permission.",
+			"panel": {
+				"content": "### Channel controls\n**Owner:** {{owner}}\n**Access:** {{access}} · **Visibility:** {{visibility}} · **Limit:** {{limit}}",
+				"access_open": "open",
+				"access_locked": "locked",
+				"visibility_visible": "visible",
+				"visibility_hidden": "hidden",
+				"no_limit": "no limit",
+				"lock": "Lock",
+				"unlock": "Unlock",
+				"hide": "Hide",
+				"show": "Show",
+				"rename": "Rename",
+				"rename_label": "New name",
+				"menu_channel": "Channel",
+				"menu_owner": "Ownership",
+				"status": "Set status",
+				"status_label": "Channel status",
+				"status_description": "Leave empty to remove the status",
+				"transfer": "Transfer channel",
+				"transfer_label": "New owner",
+				"transfer_description": "The member must be in this channel",
+				"claim": "Claim channel",
+				"claim_description": "If the owner has left it",
+				"delete": "Delete channel",
+				"limit_placeholder": "Member limit",
+				"limit_option": "Up to {{limit}} members",
+				"permit_placeholder": "Allow members to join",
+				"kick_placeholder": "Kick and block members",
+				"not_temporary": "{{member}}, this is not a temporary channel.",
+				"not_owner": "{{member}}, only the owner of the channel can do this.",
+				"empty_name": "{{member}}, the name cannot be empty.",
+				"renamed": "{{member}}, the channel was renamed.",
+				"status_set": "{{member}}, the status was changed.",
+				"status_cleared": "{{member}}, the status was removed.",
+				"invalid_owner": "{{member}}, choose another member (not a bot) who is in this channel.",
+				"transferred": "{{member}}, the channel now belongs to {{owner}}.",
+				"already_owner": "{{member}}, you already own this channel.",
+				"not_in_channel": "{{member}}, join this channel first.",
+				"owner_present": "{{member}}, the owner is still in the channel.",
+				"permitted": "{{member}}, these members can join now: {{users}}.",
+				"kicked": "{{member}}, these members can no longer join: {{users}}.",
+				"nobody_kicked": "{{member}}, you cannot kick yourself or the bot.",
+				"invite": "Invite",
+				"invite_action_description": "A link only for the chosen users",
+				"invite_label": "Who to invite",
+				"invite_description": "They can join even if the channel is locked or hidden",
+				"invited": "{{member}}, only {{users}} can use this invite, it is valid for an hour:\n{{url}}",
+				"nobody_invited": "{{member}}, choose someone other than yourself and bots."
+			}
 		}
 	}
 }

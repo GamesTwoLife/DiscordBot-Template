@@ -1,10 +1,6 @@
 import { ActionRowBuilder } from "discord.js";
 
-/**
- *
- * @param {[ButtonBuilder]} buttons
- * @returns
- */
+/** @param {import("discord.js").ButtonBuilder[]} buttons */
 export default (buttons) => {
 	const components = [];
 	let row = new ActionRowBuilder();

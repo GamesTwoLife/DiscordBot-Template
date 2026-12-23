@@ -1,40 +1,30 @@
-import { readdir } from "fs/promises";
-import { join, dirname } from "path";
-import { fileURLToPath, pathToFileURL } from "url";
+import { join } from "node:path";
+import { listFolders, loadModules, replaceEntries } from "./loader.js";
+import { createLogger } from "../utils/logger.js";
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
+const log = createLogger("components");
+const basePath = join(import.meta.dirname, "../components");
 
 /**
- * 
- * @param {import("./../../types/index.d.ts").MainClient} client 
+ * @param {import("./../../types/index.d.ts").MainClient} client
+ * @param {{ fresh?: boolean }} [options]
+ * @returns {Promise<{ loaded: number, failed: number }>}
  */
-export default async (client) => {
-	const componentsBasePath = join(__dirname, "../components");
+export default async (client, { fresh = false } = {}) => {
+	/** @type {Map<string | RegExp, import("./../../types/index.d.ts").Component[]>} */
+	const components = new Map();
+	const total = { loaded: 0, failed: 0 };
 
-	for (const module of ['buttons', 'modals', 'selectmenu']) {
-		const modulePath = join(componentsBasePath, module);
-		
-		for (const folder of await readdir(modulePath)) {
-			const files = await readdir(join(modulePath, folder))
+	for (const type of await listFolders(basePath)) {
+		const { loaded, failed } = await loadModules(join(basePath, type), (component) => {
+			components.set(component.customId, [...components.get(component.customId) ?? [], component]);
+		}, { log, fresh });
 
-			for (const file of files) {
-				if (!file.endsWith('.js')) continue;
-				try {
-					const componentPath = pathToFileURL(join(modulePath, folder, file));
-					
-					/** @type {import("./../../types/index.d.ts").Component} */
-					const { default: component } = await import(componentPath);
-	
-					if (!client.components.has(component.customId)) {
-						client.components.set(component.customId, [component]);
-					} else {
-						client.components.get(component.customId).push(component)
-					}
-				} catch (error) {
-					console.log(error)
-					console.error(`[ComponentHandler] Error loading component from a file ${file}: ${error.message}`);
-				}
-			}
-		}
+		total.loaded += loaded;
+		total.failed += failed;
 	}
+
+	replaceEntries(client.components, components);
+
+	return total;
 };

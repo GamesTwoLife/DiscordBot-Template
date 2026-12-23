@@ -1,14 +1,25 @@
-const js = require('@eslint/js');
+import js from "@eslint/js";
 
-module.exports = [
+export default [
 	js.configs.recommended,
 	{
 		languageOptions: {
-			ecmaVersion: 'latest',
+			ecmaVersion: "latest",
+			sourceType: "module",
+			globals: {
+				process: "readonly",
+				console: "readonly",
+				Buffer: "readonly",
+				URL: "readonly",
+				setTimeout: "readonly",
+				setInterval: "readonly",
+				clearTimeout: "readonly",
+				setImmediate: "readonly",
+			},
 		},
 		rules: {
 			'arrow-spacing': ['warn', { before: true, after: true }],
-			'brace-style': ['error', 'stroustrup', { allowSingleLine: true }],
+			'brace-style': ['error', '1tbs', { allowSingleLine: true }],
 			'comma-dangle': ['error', 'always-multiline'],
 			'comma-spacing': 'error',
 			'comma-style': 'error',
@@ -17,22 +28,18 @@ module.exports = [
 			'handle-callback-err': 'off',
 			indent: ['error', 'tab'],
 			'keyword-spacing': 'error',
-			'max-nested-callbacks': ['error', { max: 4 }],
 			'max-statements-per-line': ['error', { max: 2 }],
 			'no-console': 'off',
 			'no-empty-function': 'error',
 			'no-floating-decimal': 'error',
-			'no-inline-comments': 'error',
 			'no-lonely-if': 'error',
 			'no-multi-spaces': 'error',
 			'no-multiple-empty-lines': ['error', { max: 2, maxEOF: 1, maxBOF: 0 }],
-			'no-shadow': ['error', { allow: ['err', 'resolve', 'reject'] }],
 			'no-trailing-spaces': ['error'],
 			'no-var': 'error',
-			'no-undef': 'off',
+			'no-undef': 'error',
 			'object-curly-spacing': ['error', 'always'],
 			'prefer-const': 'error',
-			quotes: ['error', 'single'],
 			semi: ['error', 'always'],
 			'space-before-blocks': 'error',
 			'space-before-function-paren': [

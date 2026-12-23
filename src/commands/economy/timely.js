@@ -1,16 +1,14 @@
 import { SlashCommandBuilder, InteractionContextType, ApplicationIntegrationType, MessageFlags, ContainerBuilder, SectionBuilder, TextDisplayBuilder, MediaGalleryBuilder, time } from "discord.js";
 import { t } from "i18next";
+import config from "../../../config.js";
+import { localizations, text } from "../../utils/localize.js";
 
-/**
- * @type {import("../../../types/index.d.ts").Command}
- */
+/** @type {import("../../../types/index.d.ts").Command} */
 export default {
 	data: new SlashCommandBuilder()
 		.setName("timely")
-		.setDescription(t('commands:economy.timely.description', { lng: "en" }))
-		.setDescriptionLocalizations({
-			uk: t('commands:economy.timely.description', { lng: "uk" })
-		})
+		.setDescription(text("commands:economy.timely.description"))
+		.setDescriptionLocalizations(localizations("commands:economy.timely.description"))
 		.setContexts(InteractionContextType.Guild)
 		.setIntegrationTypes(ApplicationIntegrationType.GuildInstall),
 	options: {
@@ -21,71 +19,57 @@ export default {
 	},
 
 	async execute(interaction) {
-		const { client, member, guild } = interaction;
+		const { client, member, guild, locale } = interaction;
+		const title = t("commands:economy.timely.title", { lng: locale });
 
-		await interaction.deferReply()
+		await interaction.deferReply();
 
-		const { User } = client.db;
+		const { min, max, cooldownHours } = config.economy.timely;
+		const reward = Math.floor(Math.random() * (max - min + 1)) + min;
+		const cooldownMs = cooldownHours * 60 * 60 * 1000;
 
-		const DAILY_REWARD_AMOUNT = Math.floor(Math.random() * 500) + 250;
-		const DAILY_COOLDOWN_MS = 12 * 60 * 60 * 1000;
-
-		const now = Date.now();
-
-		const [user] = await User.findOrCreate({
-			where: { guildId: guild.id, userId: member.id },
-			defaults: {}
-		});
-
-		if (user.lastTimely) {
-			const lastTimelyTimestamp = user.lastTimely.getTime();
-			const timeElapsed = now - lastTimelyTimestamp;
-
-			if (timeElapsed < DAILY_COOLDOWN_MS) {
-				const timeLeft = DAILY_COOLDOWN_MS - timeElapsed;
-				const nextTimelyTime = new Date(now + timeLeft);
-
-				const relativeTime = time(nextTimelyTime, 'R');
-
-				return interaction.editReply({
-					flags: MessageFlags.IsComponentsV2,
-					components: [
-						new ContainerBuilder().addSectionComponents(
-							new SectionBuilder().addTextDisplayComponents(
-								new TextDisplayBuilder().setContent(`### Регулярний бонус\n${member}, ви зможете отримати бонус через ${relativeTime}`),
-							).setThumbnailAccessory(thumbnail => thumbnail.setURL(member.displayAvatarURL())),
-						).addMediaGalleryComponents(
-							new MediaGalleryBuilder()
-								.addItems(
-									mediaGalleryItem => mediaGalleryItem.setURL(client.config.transparent_line),
-								)
-						)
-					],
-					allowedMentions: { parse: [] }
-				});
-			}
-		}
-
-		user.balance += DAILY_REWARD_AMOUNT;
-		user.lastTimely = new Date(now);
-		await user.save();
-
-		await interaction.editReply({
+		const buildReply = (content) => ({
 			flags: MessageFlags.IsComponentsV2,
 			components: [
-				new ContainerBuilder().addSectionComponents(
-					new SectionBuilder().addTextDisplayComponents(
-						new TextDisplayBuilder().setContent(`### Регулярний бонус\n${member}, ви отримали **${DAILY_REWARD_AMOUNT}** 💵\nНаступна нагорода <t:${Math.floor((user.lastTimely + DAILY_COOLDOWN_MS) / 1000)}:R>`),
-					).setThumbnailAccessory(thumbnail => thumbnail.setURL(member.displayAvatarURL())),
-				).addMediaGalleryComponents(
-					new MediaGalleryBuilder()
-						.addItems(
-							mediaGalleryItem => mediaGalleryItem.setURL(client.config.transparent_line),
-						)
-				)
+				new ContainerBuilder()
+					.addSectionComponents(
+						new SectionBuilder()
+							.addTextDisplayComponents(new TextDisplayBuilder().setContent(content))
+							.setThumbnailAccessory(thumbnail => thumbnail.setURL(member.displayAvatarURL())),
+					)
+					.addMediaGalleryComponents(
+						new MediaGalleryBuilder().addItems(item => item.setURL(client.config.transparent_line)),
+					),
 			],
 			allowedMentions: { parse: [] },
-			withComponents: true
 		});
+
+		// A transaction + row lock makes sure two parallel requests cannot claim the reward twice.
+		const result = await client.db.sequelize.transaction(async (transaction) => {
+			const [user] = await client.db.User.findOrCreate({
+				where: { guildId: guild.id, userId: member.id },
+				transaction,
+				lock: transaction.LOCK.UPDATE,
+			});
+
+			const now = Date.now();
+			const nextTimelyAt = user.lastTimely ? user.lastTimely.getTime() + cooldownMs : 0;
+
+			if (now < nextTimelyAt) return { claimed: false, nextTimelyAt };
+
+			user.balance += reward;
+			user.lastTimely = new Date(now);
+			await user.save({ transaction });
+
+			return { claimed: true, nextTimelyAt: now + cooldownMs };
+		});
+
+		const next = time(new Date(result.nextTimelyAt), "R");
+
+		if (!result.claimed) {
+			return interaction.editReply(buildReply(`### ${title}\n${t("commands:economy.timely.cooldown", { lng: locale, member: member.toString(), time: next })}`));
+		}
+
+		await interaction.editReply(buildReply(`### ${title}\n${t("commands:economy.timely.reward", { lng: locale, member: member.toString(), amount: reward, time: next })}`));
 	},
 };

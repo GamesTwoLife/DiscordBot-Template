@@ -1,8 +1,6 @@
 import { MessageFlags } from "discord.js";
 
-/**
- * @type {import("../../../../types/index.d.ts").Button}
- */
+/** @type {import("../../../../types/index.d.ts").Button} */
 export default {
 	customId: "sample",
 	type: "button",

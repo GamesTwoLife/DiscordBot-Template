@@ -1,34 +1,19 @@
-import { readdir } from "fs/promises";
-import { join, dirname } from "path";
-import { fileURLToPath, pathToFileURL } from "url";
+import { join } from "node:path";
+import { loadModules } from "./loader.js";
+import { createLogger } from "../utils/logger.js";
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
+const log = createLogger("events");
+const basePath = join(import.meta.dirname, "../events");
 const restEvents = ["restDebug", "handlerSweep", "hashSweep", "invalidRequestWarning", "rateLimited", "response"];
 
-/**
- * @param {import("./../../types/index.d.ts").MainClient} client 
- */
-export default async (client) => {
-	const eventsBasePath = join(__dirname, "../events");
-	
-	for (const folder of await readdir(eventsBasePath)) {
-		const folderPath = join(eventsBasePath, folder);
+/** @param {import("./../../types/index.d.ts").MainClient} client */
+export default client => loadModules(basePath, (event, folder, file) => {
+	/** @type {import("node:events").EventEmitter} */
+	const emitter = restEvents.includes(event.name) ? client.rest : client;
+	const register = event.once ? emitter.once : emitter.on;
 
-		for (const file of await readdir(folderPath)) {
-			try {
-				const eventPath = pathToFileURL(join(folderPath, file));
-				const { default: event } = await import(eventPath);
-
-				if (event.once) {
-					client.once(event.name, (...args) => event.execute(...args))
-				} else if (restEvents.includes(event.name)) {
-					client.rest.on(event.name, (...args) => event.execute(...args, client))
-				} else {
-					client.on(event.name, (...args) => event.execute(...args, client))
-				}
-			} catch (error) {
-				console.error(`[EventHandler] Error loading an event from a file ${file}: ${error.message}`);
-			}
-		}
-	}
-};
+	register.call(emitter, event.name, (...args) => {
+		// Async listeners must never create an unhandled rejection: log the error instead.
+		Promise.resolve(event.execute(...args, client)).catch(error => log.error({ err: error, event: event.name, file }, "Event handler failed"));
+	});
+}, { log });

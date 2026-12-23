@@ -1,24 +1,20 @@
 import { Sequelize } from "sequelize";
 import config from "../../config.js";
 
-/**
- * @type {Sequelize | undefined}
- */
+/** @type {Sequelize | undefined} */
 let sequelize;
 
 if (config.postgresUri) {
-    // Production: PostgreSQL
-    sequelize = new Sequelize(config.postgresUri, {
-        dialect: "postgres",
-        logging: false
-    });
+	sequelize = new Sequelize(config.postgresUri, {
+		dialect: "postgres",
+		logging: false,
+	});
 } else {
-    // Development: SQLite
-    sequelize = new Sequelize({
-        dialect: 'sqlite',
-        storage: 'database.sqlite',
-        logging: false
-    });
+	sequelize = new Sequelize({
+		dialect: 'sqlite',
+		storage: config.sqlitePath,
+		logging: false,
+	});
 }
 
 export default sequelize;

@@ -1,8 +1,6 @@
 import { MessageFlags } from "discord.js";
 
-/**
- * @type {import("../../../../types/index.d.ts").Modal}
- */
+/** @type {import("../../../../types/index.d.ts").Modal} */
 export default {
 	customId: "sample",
 	type: "modalSubmit",

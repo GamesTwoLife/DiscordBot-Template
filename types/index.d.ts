@@ -1,32 +1,45 @@
 import * as Discord from "discord.js";
 
-import { GuildModel } from '../db/guilds';
-import { UserModel } from '../db/users';
+import { GuildModel } from "../db/guilds";
+import { UserModel } from "../db/users";
+import { UserSettingsModel } from "../db/userSettings";
+import { ReactionRoleModel } from "../db/reactionRoles";
+import { TempVoiceChannelModel, TempVoiceLobbyModel } from "../db/tempVoice";
 
-export type ComponentType = "button" | "selectmenu" | "modalSubmit";
+export type ComponentType = "button" | "selectmenu" | "menuAction" | "modalSubmit";
 
-/**
- * @description Modified built-in client with support for command/event handlers.
- */
-export interface MainClient extends Discord.Client {
-	commands: Discord.Collection<string, Command>;
-	cooldowns: Discord.Collection<string, Discord.Collection<string, number>>;
-	components: Discord.Collection<string, [Component]>;
-	i18n: typeof import("i18next");
-	redis: import("ioredis").Redis;
-	db: {
-		sequelize: import("sequelize").Sequelize;
-		User: ReturnType<typeof UserModel>;
-		Guild: ReturnType<typeof GuildModel>;
-	};
-	config: typeof import("../config").default;
+// Inside `declare module "discord.js"` names such as `Component` would resolve to discord.js classes, so use aliases.
+type AppCommand = Command;
+type AppComponent = Component;
+type AppPrefixCommand = PrefixCommand;
+
+declare module "discord.js" {
+	interface Client {
+		commands: Discord.Collection<string, AppCommand>;
+		prefixCommands: Discord.Collection<string, AppPrefixCommand>;
+		reload(): Promise<{ commands: number; components: number; failed: number }>;
+		cooldowns: Discord.Collection<string, Discord.Collection<string, number>>;
+		components: Discord.Collection<string | RegExp, AppComponent[]>;
+		i18n: import("i18next").i18n;
+		redis: import("ioredis").Redis;
+		db: {
+			sequelize: import("sequelize").Sequelize;
+			User: ReturnType<typeof UserModel>;
+			Guild: ReturnType<typeof GuildModel>;
+			UserSettings: ReturnType<typeof UserSettingsModel>;
+			ReactionRole: ReturnType<typeof ReactionRoleModel>;
+			TempVoiceLobby: ReturnType<typeof TempVoiceLobbyModel>;
+			TempVoiceChannel: ReturnType<typeof TempVoiceChannelModel>;
+		};
+		config: typeof import("../config").default;
+	}
 }
 
-/**
- * @description Represents the program command.
- */
+export type MainClient = Discord.Client;
+
 export interface Command {
-	data: Discord.SlashCommandBuilder | Discord.ContextMenuCommandBuilder;
+	data: Discord.SlashCommandBuilder | Discord.SlashCommandSubcommandsOnlyBuilder | Discord.SlashCommandOptionsOnlyBuilder | Discord.ContextMenuCommandBuilder;
+	folder?: string;
 	options: {
 		cooldown?: number;
 		ownerOnly?: boolean;
@@ -34,49 +47,51 @@ export interface Command {
 		bot_permissions?: Discord.PermissionResolvable;
 	};
 
-	execute(
-		interaction: (Discord.ChatInputCommandInteraction | Discord.ContextMenuCommandInteraction) & {
-			client: MainClient;
-		}
-	): void | Promise<void>;
+	execute(interaction: any): unknown;
 	autocomplete?(
 		interaction: Discord.AutocompleteInteraction & {
 			client: MainClient;
 		}
-	): void | Promise<void>;
+	): void | unknown;
 }
 
-/**
- * @description Represents a component of the program.
- */
+export interface PrefixCommand {
+	name: string;
+	aliases?: string[];
+	description: string;
+	cooldown?: number;
+	ownerOnly?: boolean;
+	folder?: string;
+
+	execute(
+		message: Discord.Message<true>,
+		args: string[],
+		context: { locale: string; client: MainClient }
+	): unknown;
+}
+
 export interface Component {
-	customId: string;
+	customId: string | RegExp;
 	type: ComponentType;
-	options: {
+	options?: {
 		cooldown?: number;
 		ownerOnly?: boolean;
-		devGuildOnly?: boolean;
-		bot_permissions?: [Discord.PermissionResolvable] | [];
+		bot_permissions?: Discord.PermissionResolvable;
 	};
 
 	execute(
 		interaction:
 		| Discord.ButtonInteraction
 		| Discord.AnySelectMenuInteraction
+		| Discord.MenuActionItemInteraction
 		| Discord.ModalSubmitInteraction
-	): Promise<void>;
+	): unknown;
 }
 
-/**
- * @description Represents a button component of the program.
- */
 export interface Button extends Component {
-	execute(interaction: Discord.ButtonInteraction & { client: MainClient; }): Promise<void>;
+	execute(interaction: Discord.ButtonInteraction & { client: MainClient; }): unknown;
 }
 
-/**
- * @description Represents a any select menu component of the program.
- */
 export interface SelectMenu extends Component {
 	execute(
 		interaction:
@@ -85,47 +100,33 @@ export interface SelectMenu extends Component {
 		| Discord.MentionableSelectMenuInteraction
 		| Discord.ChannelSelectMenuInteraction
 		| Discord.RoleSelectMenuInteraction
-	): Promise<void>;
+	): unknown;
 }
 
-/**
- * @description Represents a string select menu component of the program.
- */
 export interface StringSelectMenu extends SelectMenu {
-	execute(interaction: Discord.StringSelectMenuInteraction & { client: MainClient; }): Promise<void>;
+	execute(interaction: Discord.StringSelectMenuInteraction & { client: MainClient; }): unknown;
 }
 
-/**
- * @description Represents a user select menu component of the program.
- */
 export interface UserSelectMenu extends SelectMenu {
-	execute(interaction: Discord.UserSelectMenuInteraction & { client: MainClient; }): Promise<void>;
+	execute(interaction: Discord.UserSelectMenuInteraction & { client: MainClient; }): unknown;
 }
 
-/**
- * @description Represents a mentionable select menu component of the program.
- */
 export interface MentionableSelectMenu extends SelectMenu {
-	execute(interaction: Discord.MentionableSelectMenuInteraction & { client: MainClient; }): Promise<void>;
+	execute(interaction: Discord.MentionableSelectMenuInteraction & { client: MainClient; }): unknown;
 }
 
-/**
- * @description Represents a channel select menu component of the program.
- */
 export interface ChannelSelectMenu extends SelectMenu {
-	execute(interaction: Discord.ChannelSelectMenuInteraction & { client: MainClient; }): Promise<void>;
+	execute(interaction: Discord.ChannelSelectMenuInteraction & { client: MainClient; }): unknown;
 }
 
-/**
- * @description Represents a role select menu component of the program.
- */
 export interface RoleSelectMenu extends SelectMenu {
-	execute(interaction: Discord.RoleSelectMenuInteraction & { client: MainClient; }): Promise<void>;
+	execute(interaction: Discord.RoleSelectMenuInteraction & { client: MainClient; }): unknown;
 }
 
-/**
- * @description Represents a modal submit component of the program.
- */
+export interface MenuAction extends Component {
+	execute(interaction: Discord.MenuActionItemInteraction & { client: MainClient; }): unknown;
+}
+
 export interface Modal extends Component {
-	execute(interaction: Discord.ModalSubmitInteraction & { client: MainClient; }): Promise<void>;
+	execute(interaction: Discord.ModalSubmitInteraction & { client: MainClient; }): unknown;
 }

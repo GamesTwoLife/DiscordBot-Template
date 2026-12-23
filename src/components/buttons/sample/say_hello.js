@@ -1,8 +1,7 @@
 import { MessageFlags } from "discord.js";
+import { t } from "i18next";
 
-/**
- * @type {import("../../../../types/index.d.ts").Button}
- */
+/** @type {import("../../../../types/index.d.ts").Button} */
 export default {
 	customId: "say_hello",
 	type: "button",
@@ -10,6 +9,6 @@ export default {
 	async execute(interaction) {
 		if (!interaction.isButton()) return;
 
-		return interaction.reply({ content: `Hello, ${interaction.user}!`, flags: MessageFlags.Ephemeral });
+		return interaction.reply({ content: t("commands:sample.sample.buttonwrapper.hello", { lng: interaction.locale, user: interaction.user.toString() }), flags: MessageFlags.Ephemeral });
 	},
 };

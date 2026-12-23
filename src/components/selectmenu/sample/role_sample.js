@@ -1,8 +1,6 @@
 import { MessageFlags } from "discord.js";
 
-/**
- * @type {import("../../../../types/index.d.ts").RoleSelectMenu}
- */
+/** @type {import("../../../../types/index.d.ts").RoleSelectMenu} */
 export default {
 	customId: "role_sample",
 	type: "selectmenu",

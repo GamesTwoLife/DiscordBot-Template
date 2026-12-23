@@ -1,6 +1,6 @@
 # Discord.JS Bot Template — Clean, Scalable and Fully Customizable
 
-![Version](https://img.shields.io/badge/version-v3.0.0-green.svg)
+![Version](https://img.shields.io/badge/version-v3.2.0-green.svg)
 [![npm version](https://img.shields.io/npm/v/discord.js.svg)](https://www.npmjs.com/package/discord.js)
 [![Documentation](https://img.shields.io/badge/Documentation-yes-brightgreen.svg)](https://github.com/GamesTwoLife/DiscordBot-Template#readme)
 [![Maintained](https://img.shields.io/badge/Maintained%3F-yes-green.svg)](https://github.com/GamesTwoLife/DiscordBot-Template/graphs/commit-activity)
@@ -12,7 +12,7 @@
 ## Introduction
 
 The Discord Bot Template is an open-source `discord.js` bot template designed to kickstart your new bot project.  
-It's a classic JavaScript template that doesn't require any external dependencies, unlike many popular frameworks. (This is **not** a framework!)
+It's a classic JavaScript template built on top of `discord.js`, Sequelize (PostgreSQL), Redis and i18next, not a framework.
 With this template, you can scale any bot project (whether for one or multiple servers). It all depends on your creativity!
 
 ### Features
@@ -27,7 +27,7 @@ This template includes many built-in, useful, and flexible features such as:
 #### • **Dynamic Command Handler (for both Slash and Context Menu commands):**
 
 - The template comes with a dynamic command handler that makes it very easy to set up and create commands.
-- Commands inside the commands folder receive a [`ChatInputCommandInteraction`](https://discord.js.org/docs/packages/discord.js/14.25.1/ChatInputCommandInteraction:Class) or a [`ContextMenuCommandInteraction`](https://discord.js.org/docs/packages/discord.js/14.25.1/ContextMenuCommandInteraction:Class) object depending on the command type (slash or context menu).
+- Commands inside the commands folder receive a [`ChatInputCommandInteraction`](https://discord.js.org/docs/packages/discord.js/14.29.0/ChatInputCommandInteraction:Class) or a [`ContextMenuCommandInteraction`](https://discord.js.org/docs/packages/discord.js/14.29.0/ContextMenuCommandInteraction:Class) object depending on the command type (slash or context menu).
 - **IMPORTANT:** In this template, we register commands to Discord in only **one guild**. This is because there are two types of commands: guild and global. Guild commands are restricted to one server but update instantly, while global commands can take up to an hour to update. So, use guild commands during development and global commands in production. (You can change this by setting the `devGuildOnly` option in each command file: `true` for guild-only, `false` for global.)
 
 #### • **Dynamic Button Interaction Handler:**
@@ -39,6 +39,7 @@ This template includes many built-in, useful, and flexible features such as:
 
 - This template includes a dynamic select menu interaction handler to capture and process select menu interactions.
 - Menus can be organized into different folders.
+- Items of overflow menus are handled the same way, from `src/components/menuactions` (`type: "menuAction"`).
 
 #### • **Dynamic Modal Submit Interaction Handler:**
 
@@ -50,12 +51,25 @@ This template includes many built-in, useful, and flexible features such as:
 - Easily handle incoming autocomplete requests using the template's handler!
 - Fully dynamic for all your needs!
 
+#### • **Built-in Features:**
+
+- **Language selection** — `/language user|server|show`: every user (and server) can pick the bot language; stored in the database and cached in Redis.
+- **Welcome messages** — `/welcome set|disable` (needs `ENABLE_GUILD_MEMBERS=true`).
+- **Reaction roles** — `/reactionrole add|remove|list`.
+- **Temporary voice channels** — `/tempvoice add|remove`: joining a lobby creates a personal channel that is deleted when empty. `add` accepts an optional `status` for the created channels (the bot needs the Set Voice Channel Status permission). The bot posts a control panel in the chat of the new channel: lock, hide, rename, member limit, allow or kick members, invite chosen users, status, transfer, claim and delete. Access, ownership and invite controls need the Manage Roles permission, invites also need Create Invite.
+- **Message search** — `/search`: filters by text, author, channel and content. Shows only messages the user is allowed to read. Needs the Message Content intent enabled in the Developer Portal and the Read Message History permission.
+- **Text (prefix) commands** — `src/prefixCommands`, enabled with `ENABLE_MESSAGE_COMMANDS=true` (needs the Message Content intent).
+- **Hot reload** — `/reload` (developers only) reloads commands and components on every shard without a restart and re-registers changed commands.
+- **Smart command registration** — the commands are sent to Discord only when they changed (hash stored in Redis).
+- **Works in DMs and as a user app** — see `/about` for the contexts and integration types.
+- **Components V2 examples** — `/components gallery|file|separator|section|container|layout|thumbnail|collapsible|overflow|color` and `/sample pagination_v2|overflow|form|upload`.
+- **Privileged intents** (Server Members, Message Content) — can simply be switched on in the Developer Portal while the app can access fewer than 10,000 users. After that Discord has to approve them, and the approval is renewed every year ([details](https://docs.discord.com/developers/events/gateway#privileged-intents)).
+- **Redis cooldowns, structured logging (pino), validated `.env` (zod), migrations (umzug), graceful shutdown.**
+
 #### • **Highly Customizable:**
 
 Using the template is easy and fun — you'll see!  
-Since the template is written purely in JavaScript with no external dependencies, you can customize it however you want. Your creativity is the limit!
-
-The template is implemented using plain JavaScript without any external dependencies, making it straightforward to extend and adapt to your specific requirements. Its modular architecture allows for full customization based on your project’s needs.
+Since the template is written in plain JavaScript, you can customize it however you want. Your creativity is the limit!
 
 #### • **Open-Source and Self-Hosted:**
 
@@ -78,19 +92,47 @@ npm install
 ## Configuration
 
 - Rename `.env-sample` to `.env` and fill in the required environment variables inside it (e.g., database URI, API tokens, or secrets etc).
-- Rename [`config-example.js`](https://github.com/GamesTwoLife/DiscordBot-Template/blob/master/config-example.js) to `config.js` and fill it with your bot's token, ID, and other values. Extend `config.js` according to your needs!
+- `config.js` reads everything from `.env`; extend it according to your needs!
 - **REQUIRED VARIABLES:**
 - DISCORD_TOKEN=your_bot_token_here
 - POSTGRES_URL=your_postgresql_url_connection
-- REDIS_URL=your_postgresql_url_connection
+- REDIS_URL=your_redis_url_connection
 - CLIENT_ID=your_bot_client_id
-- DEV_GUILD_ID=your_guild_id_for_testing
+- GUILD_ID=your_guild_id_for_testing
+- DEVELOPERS=comma,separated,user,ids (optional)
+
+Requires Node.js 22+.
+Without `POSTGRES_URL` the bot falls back to a local SQLite file (`SQLITE_PATH`, default `database.sqlite`).
+Cooldowns are stored in Redis (shared between shards); without a running Redis they fall back to in-memory storage.
+Other optional settings (`DEFAULT_LOCALE`, `TIMEZONE`, `DEFAULT_COOLDOWN`, `TIMELY_*`, ...) are listed in `.env-sample`.
+
+## Database migrations
+
+Pending migrations from [`db/migrations`](db/migrations) run automatically on start (once, by the ShardingManager). Useful commands:
+
+```sh
+npm run migrate          # apply pending migrations
+npm run migrate:down     # revert the last migration
+npm run migrate:status   # show executed / pending
+```
+
+To change the schema: edit the model in `db/` and add a new numbered file such as `db/migrations/005_add_something.js` exporting `up` and `down`. Databases created by older versions (`sequelize.sync`) are upgraded automatically.
 
 ## Run Your Bot
 
 ```sh
 npm start
 ```
+
+## Development
+
+```sh
+npm run lint        # ESLint
+npm run typecheck   # TypeScript checks the JSDoc types (no build step)
+npm test            # built-in Node.js test runner
+```
+
+All user-facing texts live in [`locales`](locales/) (`en` and `uk`); add a language by creating a folder and registering it in `locales/resources.js`. A test checks that every language has the same keys.
 
 ## Support
 
@@ -152,15 +194,13 @@ We welcome contributions from the community! Here's how you can help:
 5. **Open a Pull Request**
    - Describe your changes clearly
    - Reference any related issues
-   - Ensure all tests pass
+   - Make sure `npm run lint` passes
 
 ### Code Style Guidelines
 - Follow existing code formatting
 - Add JSDoc comments to functions
 - Write clear commit messages
 - Test your changes thoroughly
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for detailed guidelines.
 
 ---
 
@@ -173,7 +213,6 @@ A huge thank you to everyone who has contributed to this project!
   <img src="https://contrib.rocks/image?repo=GamesTwoLife/DiscordBot-Template" />
 </a>
 
-**Want to be featured here?** Check out our [contributing guidelines](CONTRIBUTING.md)!
 
 ---
 

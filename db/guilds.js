@@ -1,25 +1,31 @@
 import { DataTypes } from "sequelize";
 
-/**
- * 
- * @param {import("sequelize").Sequelize} sequelize 
- * @returns {import("sequelize").ModelCtor<import("sequelize").Model>}
- */
+/** @param {import("sequelize").Sequelize} sequelize */
 export const GuildModel = (sequelize) => {
-	const Guild = sequelize.define('Guild', {
+	return sequelize.define("Guild", {
 		guildId: {
 			type: DataTypes.STRING,
-			allowNull: false
+			allowNull: false,
+		},
+		locale: {
+			type: DataTypes.STRING,
+			allowNull: true,
+		},
+		welcomeChannelId: {
+			type: DataTypes.STRING,
+			allowNull: true,
+		},
+		welcomeMessage: {
+			type: DataTypes.TEXT,
+			allowNull: true,
 		},
 	}, {
 		indexes: [
-            {
-                name: 'unique_guild',
-                unique: true,
-                fields: ['guildId']
-            }
-        ]
+			{
+				name: "unique_guild",
+				unique: true,
+				fields: ["guildId"],
+			},
+		],
 	});
-
-	return Guild;
 };

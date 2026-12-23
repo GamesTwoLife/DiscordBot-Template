@@ -1,9 +1,7 @@
 import { ContextMenuCommandBuilder, ApplicationCommandType, InteractionContextType, ApplicationIntegrationType, MessageFlags } from "discord.js";
 import { t } from "i18next";
 
-/**
- * @type {import("../../../types/index").Command}
- */
+/** @type {import("../../../types/index.d.ts").Command} */
 export default {
 	data: new ContextMenuCommandBuilder()
 		.setName("User Sample")
@@ -16,15 +14,15 @@ export default {
 		devGuildOnly: true,
 		bot_permissions: [],
 	},
-	
+
 	async execute(interaction) {
 		if (!interaction.isUserContextMenuCommand()) return;
 
-		const { targetId, targetMember, targetUser} = interaction;
-		
-		await interaction.reply({ 
-			content: t('commands:sample.user_sample.content', { lng: interaction.locale, id: targetId, member: targetMember.toString(), user: targetUser.toString() }), 
-			flags: MessageFlags.Ephemeral
+		const { targetId, targetMember, targetUser } = interaction;
+
+		await interaction.reply({
+			content: t('commands:sample.user_sample.content', { lng: interaction.locale, id: targetId, member: targetMember.toString(), user: targetUser.toString() }),
+			flags: MessageFlags.Ephemeral,
 		});
 	},
 };

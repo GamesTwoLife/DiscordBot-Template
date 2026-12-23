@@ -1,9 +1,7 @@
 import { ContextMenuCommandBuilder, ApplicationCommandType, InteractionContextType, ApplicationIntegrationType, MessageFlags } from "discord.js";
 import { t } from "i18next";
 
-/**
- * @type {import("../../../types/index.d.ts").Command}
- */
+/** @type {import("../../../types/index.d.ts").Command} */
 export default {
 	data: new ContextMenuCommandBuilder()
 		.setName("Message Sample")
@@ -21,10 +19,10 @@ export default {
 		if (!interaction.isMessageContextMenuCommand()) return;
 
 		const { targetId, targetMessage } = interaction;
-		
-		await interaction.reply({ 
-			content: t('commands:sample.message_sample.content', { lng: interaction.locale, id: targetId, message: targetMessage.content }), 
-			flags: MessageFlags.Ephemeral
+
+		await interaction.reply({
+			content: t('commands:sample.message_sample.content', { lng: interaction.locale, id: targetId, message: targetMessage.content }),
+			flags: MessageFlags.Ephemeral,
 		});
 	},
 };

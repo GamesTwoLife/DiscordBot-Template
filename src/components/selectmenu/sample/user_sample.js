@@ -1,8 +1,6 @@
 import { MessageFlags } from "discord.js";
 
-/**
- * @type {import("../../../../types/index").UserSelectMenu}
- */
+/** @type {import("../../../../types/index.d.ts").UserSelectMenu} */
 export default {
 	customId: "user_sample",
 	type: "selectmenu",

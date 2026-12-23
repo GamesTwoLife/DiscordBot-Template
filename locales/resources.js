@@ -6,10 +6,10 @@ import commands_uk from "./uk/commands.json" with { type: "json" };
 export const resources = {
 	en: {
 		common: common_en,
-		commands: commands_en
+		commands: commands_en,
 	},
 	uk: {
 		common: common_uk,
-		commands: commands_uk
-	}
-}
+		commands: commands_uk,
+	},
+};

@@ -9,13 +9,15 @@ yarn-error.log*
 lerna-debug.log*
 
 # Dependency directories
-package-lock.json
 node_modules/
 jspm_packages/
 
 # dotenv environment variables file
 .env
 .env.test
+
+# local SQLite fallback database
+*.sqlite
 
 #config files
 config.json
